@@ -9,6 +9,8 @@ import { newTeamCode } from "@/lib/server/codes";
 import { deletePaymentScreenshot, storePaymentScreenshot } from "@/lib/server/paymentFiles";
 import { acknowledgementEmail, sendMail } from "@/lib/server/mail";
 
+const registrationClosed = true;
+
 /**
  * POST /api/register — register a team of 2–4 with payment proof.
  *
@@ -21,6 +23,8 @@ import { acknowledgementEmail, sendMail } from "@/lib/server/mail";
  * rolls back the stored registration. Payment verification is handled in Ops.
  */
 export const POST = route(async (req) => {
+  if (registrationClosed) return fail(403, "Registration is closed for all TechSiege events.");
+
   await rateLimit({ windowMs: 60_000, max: 30 })(req);
 
   const contentType = req.headers.get("content-type") ?? "";
@@ -30,11 +34,6 @@ export const POST = route(async (req) => {
   if (contentType.includes("multipart/form-data")) {
     const form = await req.formData();
     const eventSlug = String(form.get("eventSlug") ?? "hackathon");
-    if (eventSlug === "circuit-breaker") return fail(403, "Circuit Breaker registration is closed.");
-    if (eventSlug === "crack-the-code") return fail(403, "Crack the Code registration is closed.");
-    if (eventSlug === "hackathon" && Date.now() >= Date.parse("2026-11-25T13:30:00+05:30")) {
-      return fail(403, "Hackathon registration closed at 1:30 PM IST on 25 November.");
-    }
     const file = form.get("screenshot");
     if (!(file instanceof File) || file.size === 0) {
       return fail(400, "Payment screenshot is required. Pay via the QR code, then upload the receipt.");
