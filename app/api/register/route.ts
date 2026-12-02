@@ -9,7 +9,10 @@ import { newTeamCode } from "@/lib/server/codes";
 import { deletePaymentScreenshot, storePaymentScreenshot } from "@/lib/server/paymentFiles";
 import { acknowledgementEmail, sendMail } from "@/lib/server/mail";
 
-const registrationClosed = true;
+/** Only these public event forms may create new registrations. Keep the
+ * frontend event status and this server-side allowlist aligned so a stale or
+ * hand-crafted form cannot bypass a closed event. */
+const OPEN_REGISTRATION_EVENTS = new Set(["e-sports"]);
 
 /**
  * POST /api/register — register a team of 2–4 with payment proof.
@@ -23,8 +26,6 @@ const registrationClosed = true;
  * rolls back the stored registration. Payment verification is handled in Ops.
  */
 export const POST = route(async (req) => {
-  if (registrationClosed) return fail(403, "Registration is closed for all TechSiege events.");
-
   await rateLimit({ windowMs: 60_000, max: 30 })(req);
 
   const contentType = req.headers.get("content-type") ?? "";
@@ -34,6 +35,9 @@ export const POST = route(async (req) => {
   if (contentType.includes("multipart/form-data")) {
     const form = await req.formData();
     const eventSlug = String(form.get("eventSlug") ?? "hackathon");
+    if (!OPEN_REGISTRATION_EVENTS.has(eventSlug)) {
+      return fail(403, "Registration is closed for this TechSiege event.");
+    }
     const file = form.get("screenshot");
     if (!(file instanceof File) || file.size === 0) {
       return fail(400, "Payment screenshot is required. Pay via the QR code, then upload the receipt.");
