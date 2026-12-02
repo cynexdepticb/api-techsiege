@@ -52,3 +52,69 @@ Team Code: ${input.teamCode}
 Our team is verifying your payment. Once approved, the Ops team will send your final registration confirmation and event instructions.`;
   return { subject, html: shell(text), text };
 }
+
+export function confirmationEmail(input: {
+  teamName: string;
+  teamCode: string;
+  leaderName: string;
+  eventName: string;
+  institution: string;
+}) {
+  const subject = "TechSiege 2026 — Registration confirmed";
+  const text = `Hi ${input.leaderName},
+
+Your registration for TechSiege 2026 has been verified and confirmed.
+
+Team: ${input.teamName}
+Team code: ${input.teamCode}
+Event: ${input.eventName}
+College: ${input.institution}
+
+Please bring your college ID and quote your team code at the event desk. Final event instructions will be shared separately.
+
+TechSiege Operations`;
+  return { subject, html: shell(text), text };
+}
+
+export function participantLoginEmail(input: {
+  teamName: string;
+  teamCode: string;
+  leaderName: string;
+  temporaryPassword: string;
+  loginUrl: string;
+}) {
+  const subject = "TechSiege 2026 — Hackathon participant login";
+  const text = `Hi ${input.leaderName},
+
+Your Hackathon project workspace is now available.
+
+Team: ${input.teamName}
+Team ID: ${input.teamCode}
+Temporary password: ${input.temporaryPassword}
+
+Login: ${input.loginUrl}
+
+Use these team credentials to choose your problem statement and complete the project profile. Share the temporary password only with your registered team members. TechSiege organizers will never ask for it by phone or message.
+
+TechSiege Operations`;
+  return { subject, html: shell(text), text };
+}
+
+export function participantPasswordResetEmail(input: {
+  teamName: string;
+  teamCode: string;
+  leaderName: string;
+  resetUrl: string;
+}) {
+  const subject = "TechSiege 2026 — Reset your participant password";
+  const text = `Hi ${input.leaderName},
+
+We received a request to reset the participant workspace password for ${input.teamName} (${input.teamCode}).
+
+Reset password: ${input.resetUrl}
+
+This single-use link expires in 30 minutes. If your team did not request a reset, you can ignore this email and continue using the current password. Do not share this link with anyone outside your registered team.
+
+TechSiege Operations`;
+  return { subject, html: shell(text), text };
+}

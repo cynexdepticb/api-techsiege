@@ -1,0 +1,238 @@
+import type { TrackId } from "./tracks";
+
+export type ProblemStatement = {
+  id: string;
+  trackId: TrackId;
+  title: string;
+  brief: string;
+  expectedOutcome: string;
+  considerations: string[];
+  evaluationFocus: string[];
+};
+
+export const PROBLEM_STATEMENTS: ProblemStatement[] = [
+  {
+    id: "ai-personal-tutor",
+    trackId: "agentic-ai",
+    title: "Multilingual adaptive learning companion",
+    brief: "Many Indian students learn in mixed-language classrooms, share devices, and receive limited individual attention. Build an AI-assisted tutor that diagnoses learning gaps, explains concepts in a student’s preferred language, and creates practice suited to their pace while keeping teachers in control.",
+    expectedOutcome: "A working learning loop that assesses a student, teaches one topic, adapts the next activity, and gives a teacher an understandable progress summary.",
+    considerations: ["Indian curricula or locally relevant learning material", "Low-bandwidth and shared-device use", "Age-appropriate safety, source grounding, and teacher oversight"],
+    evaluationFocus: ["Learning impact", "Quality of adaptation", "Safety and explainability"],
+  },
+  {
+    id: "ai-smart-school",
+    trackId: "agentic-ai",
+    title: "Smart school management and intervention assistant",
+    brief: "Schools often coordinate attendance, timetables, substitutions, parent communication, resources, and student support through disconnected registers and messaging groups. Build an assistant that turns this fragmented work into clear actions without removing staff approval.",
+    expectedOutcome: "A school operations dashboard or assistant that completes at least one multi-step workflow and identifies students or tasks that need timely human attention.",
+    considerations: ["Different roles for teachers, administrators, parents, and students", "Privacy of children and school records", "Multilingual communication and unreliable connectivity"],
+    evaluationFocus: ["Reduction in administrative effort", "Usefulness of interventions", "Human oversight and privacy"],
+  },
+  {
+    id: "ai-msme-workflow",
+    trackId: "agentic-ai",
+    title: "Operations copilot for Indian micro and small businesses",
+    brief: "Small businesses frequently manage customer enquiries, orders, stock, quotations, payments, and follow-ups across paper, spreadsheets, and messaging apps. Build an agentic assistant that completes one high-value workflow while preserving owner approval for important actions.",
+    expectedOutcome: "A demonstrable flow from an incoming request to a useful business outcome such as a quotation, stock update, follow-up, or daily summary.",
+    considerations: ["Voice or multilingual input", "Messy and incomplete business data", "Audit trails, correction, and approval before external actions"],
+    evaluationFocus: ["End-to-end task completion", "Measurable time saved", "Error recovery and owner control"],
+  },
+  {
+    id: "ai-citizen-service-navigator",
+    trackId: "agentic-ai",
+    title: "Trusted public-service navigation agent",
+    brief: "Citizens struggle to identify relevant public services, understand eligibility, collect documents, and follow multi-step application processes. Build a source-grounded assistant that converts a person’s situation into clear, verifiable next actions.",
+    expectedOutcome: "A guided journey that recommends an applicable service, explains why, produces a document checklist, and links every important claim to an authoritative source.",
+    considerations: ["Indian languages and varying digital literacy", "Changing rules and incomplete user information", "No fabricated eligibility, deadlines, or guarantees"],
+    evaluationFocus: ["Grounded accuracy", "Clarity and inclusion", "Completion of the citizen journey"],
+  },
+  {
+    id: "ai-career-readiness",
+    trackId: "agentic-ai",
+    title: "Career and placement readiness coach",
+    brief: "Students often receive generic career advice and struggle to connect their current skills with suitable roles, internships, and interview preparation. Build an AI coach that understands a student's profile, identifies realistic skill gaps, and creates a practical preparation plan with human-verifiable guidance.",
+    expectedOutcome: "A guided workflow that reviews a student profile, recommends suitable roles, creates a time-bound learning plan, and conducts one role-specific practice activity such as a mock interview or resume review.",
+    considerations: ["Different educational backgrounds and access to opportunities", "No invented jobs, qualifications, or placement guarantees", "Constructive feedback without unfairly ranking students"],
+    evaluationFocus: ["Personalization", "Practical value of the plan", "Responsible and explainable guidance"],
+  },
+  {
+    id: "ai-teacher-planning",
+    trackId: "agentic-ai",
+    title: "Teacher lesson and assessment assistant",
+    brief: "Teachers spend significant time preparing lessons, worksheets, differentiated activities, and feedback for mixed-ability classrooms. Build an assistant that uses a teacher's topic and learning goals to prepare classroom-ready material while keeping the teacher in control of every final output.",
+    expectedOutcome: "A teacher workflow that creates a lesson plan, produces at least two levels of learning activity, and generates an assessment with an editable answer guide.",
+    considerations: ["Alignment with a selected Indian curriculum or teacher-provided material", "Support for local languages and limited classroom resources", "Source visibility and teacher review before use"],
+    evaluationFocus: ["Classroom usefulness", "Quality of differentiation", "Teacher control and factual accuracy"],
+  },
+  {
+    id: "ai-farm-operations",
+    trackId: "agentic-ai",
+    title: "Small-farm planning and market assistant",
+    brief: "Small farmers make recurring decisions about crop tasks, inputs, weather risks, records, and when or where to sell, often using fragmented information. Build an assistant that organizes farm context and turns trusted inputs into timely, understandable actions without pretending to replace agricultural experts.",
+    expectedOutcome: "A working assistant that captures basic farm details, creates a short action plan, responds to one changing condition, and explains the source or assumption behind each recommendation.",
+    considerations: ["Local language or voice interaction", "Incomplete data and unreliable connectivity", "Clear escalation for pest, disease, finance, or safety advice"],
+    evaluationFocus: ["Local relevance", "Quality of planning", "Trust and safe decision support"],
+  },
+  {
+    id: "ai-frontline-service-desk",
+    trackId: "agentic-ai",
+    title: "Multilingual service-desk resolution agent",
+    brief: "Colleges, clinics, utilities, and growing businesses receive repetitive questions and complaints through calls, forms, email, and messaging apps. Build an agent that understands a request, finds a grounded answer, completes a useful support workflow, and hands unusual or sensitive cases to the right person.",
+    expectedOutcome: "An end-to-end demonstration that accepts requests in at least two formats or languages, resolves common cases from an approved knowledge base, and creates a clear human handoff when confidence is low.",
+    considerations: ["Grounding answers in organization-provided information", "Protecting personal data", "Visible confidence, escalation, and conversation history"],
+    evaluationFocus: ["Resolution quality", "Multilingual usability", "Reliable escalation and audit trail"],
+  },
+  {
+    id: "cyber-phishing-response",
+    trackId: "cybersecurity",
+    title: "Scam message checker and safety guide",
+    brief: "People regularly receive suspicious SMS, WhatsApp messages, payment requests, and links but may not know which warning signs to check. Build a simple tool that examines pasted text, a URL, or a screenshot and explains why it may be safe or suspicious.",
+    expectedOutcome: "A prototype that checks at least two input types, highlights understandable warning signs, gives a risk level, and recommends safe next steps.",
+    considerations: ["Support for multilingual or code-mixed messages", "Clear uncertainty instead of claiming perfect detection", "Never request PINs, passwords, OTPs, or payment credentials"],
+    evaluationFocus: ["Usefulness of warning signs", "Clarity for non-technical users", "Safety of the advice"],
+  },
+  {
+    id: "cyber-identity-risk",
+    trackId: "cybersecurity",
+    title: "Small-business cyber health checklist",
+    brief: "Small shops, offices, and startups often use shared devices and online accounts without a dedicated security person. Build a guided checklist that asks simple questions, identifies the most important risks, and recommends affordable improvements.",
+    expectedOutcome: "A short assessment that produces a prioritized action list covering accounts, devices, backups, updates, and basic incident contacts.",
+    considerations: ["Questions understandable without security expertise", "Recommendations suitable for limited budgets", "Do not scan systems or collect passwords"],
+    evaluationFocus: ["Simplicity", "Usefulness of priorities", "Practical recommendations"],
+  },
+  {
+    id: "cyber-supply-chain",
+    trackId: "cybersecurity",
+    title: "Simple document tampering checker",
+    brief: "Students, citizens, and small businesses may receive altered certificates, invoices, offer letters, or approval documents. Build a tool that performs a few understandable checks and helps a reviewer decide what needs manual verification.",
+    expectedOutcome: "A prototype for one document type that flags visible edits or inconsistent details, explains every flag, and produces a simple verification checklist.",
+    considerations: ["Use sample or redacted documents", "Treat every result as an indicator, not proof of fraud", "Protect personal information in uploaded files"],
+    evaluationFocus: ["Quality of checks", "Clarity of explanations", "Ease of use"],
+  },
+  {
+    id: "cyber-awareness-lab",
+    trackId: "cybersecurity",
+    title: "Cyber-safety training game",
+    brief: "Students and staff often know security rules in theory but struggle to recognize risky choices in everyday situations. Build a short game or quiz using realistic scenarios about phishing, passwords, public Wi-Fi, unsafe sharing, and lost devices.",
+    expectedOutcome: "An interactive experience with at least five scenarios, immediate explanations, a score or progress view, and a final personalized safety checklist.",
+    considerations: ["Locally familiar situations and language", "No real phishing messages or collection of credentials", "Accessible play on a phone or basic computer"],
+    evaluationFocus: ["Learning value", "Engagement", "Clear and safe explanations"],
+  },
+  {
+    id: "climate-building-energy",
+    trackId: "climate-energy",
+    title: "Energy intelligence for shops and small enterprises",
+    brief: "Small businesses face high electricity costs but often lack the data or expertise to identify waste, compare operating schedules, or evaluate solar and storage choices. Build a system that converts basic usage information into practical energy decisions.",
+    expectedOutcome: "A dashboard that identifies major consumption patterns, recommends realistic actions, and estimates cost and energy savings with transparent assumptions.",
+    considerations: ["Sparse meter data and changing operating hours", "Local tariffs and equipment constraints supplied by the user", "Affordable recommendations with clear payback"],
+    evaluationFocus: ["Actionability", "Transparency of calculations", "Estimated business impact"],
+  },
+  {
+    id: "climate-grid-forecast",
+    trackId: "climate-energy",
+    title: "Community water-loss and demand intelligence",
+    brief: "Apartments, campuses, and neighborhoods lose water through leaks, poor visibility, irregular supply, and avoidable demand peaks. Build a low-cost system that detects abnormal use and helps managers and residents act before shortages worsen.",
+    expectedOutcome: "A prototype that identifies a leak or demand anomaly, communicates urgency, and tracks whether the recommended action reduced consumption.",
+    considerations: ["Intermittent supply and incomplete sensor coverage", "Fair allocation and resident privacy", "Useful operation with manual readings or inexpensive sensors"],
+    evaluationFocus: ["Anomaly detection", "Water-saving potential", "Deployment feasibility"],
+  },
+  {
+    id: "climate-waste-circularity",
+    trackId: "climate-energy",
+    title: "Cold-chain and food-loss decision system",
+    brief: "Farmers, transporters, vendors, and small food businesses lose perishable goods when temperature, delays, demand, and storage conditions are poorly coordinated. Build a tool that predicts risk and recommends the best next action for a shipment or inventory lot.",
+    expectedOutcome: "A risk-scored journey from storage or transport data to an action such as rerouting, repricing, early sale, or maintenance escalation.",
+    considerations: ["Low-cost sensing and missing data", "Different shelf lives and local conditions", "Recommendations that balance energy use, food safety, and economic loss"],
+    evaluationFocus: ["Quality of risk prediction", "Reduction of avoidable loss", "Operational usefulness"],
+  },
+  {
+    id: "climate-local-risk",
+    trackId: "climate-energy",
+    title: "Hyperlocal heat and flood readiness",
+    brief: "Heatwaves and intense rainfall affect street vendors, outdoor workers, students, commuters, and vulnerable neighborhoods differently. Build a local decision tool that turns weather and community context into timely, understandable preparedness actions.",
+    expectedOutcome: "A location-aware warning and action plan for one hazard, including vulnerable groups, safe timing, and a low-connectivity communication path.",
+    considerations: ["Uncertainty and rapidly changing conditions", "Accessibility for people without smartphones", "Responsible alerts that avoid panic or false certainty"],
+    evaluationFocus: ["Local relevance", "Clarity and reach of alerts", "Quality of risk communication"],
+  },
+  {
+    id: "health-accessible-navigation",
+    trackId: "digital-health",
+    title: "Multilingual primary-care navigation",
+    brief: "Citizens may delay care because they do not know which facility to approach, what information to carry, or when a situation needs urgent attention. Build an accessible navigator that helps users prepare for appropriate professional care without pretending to diagnose them.",
+    expectedOutcome: "A guided flow that captures needs, recommends an appropriate level of care, prepares a visit checklist, and clearly escalates emergency warning signs.",
+    considerations: ["Local languages and varied health literacy", "Safe boundaries and qualified-professional escalation", "Minimal collection of sensitive health data"],
+    evaluationFocus: ["Safety", "Accessibility", "Usefulness of care navigation"],
+  },
+  {
+    id: "health-clinician-workflow",
+    trackId: "digital-health",
+    title: "Offline-first assistant for frontline health workers",
+    brief: "Community and field health workers manage household visits, follow-ups, education, referrals, and reporting under time and connectivity constraints. Build an assistant that reduces repetitive work and helps prevent important follow-ups from being missed.",
+    expectedOutcome: "An offline-capable visit workflow that records essential information, prioritizes follow-ups, and produces a concise handoff or report for a supervisor or facility.",
+    considerations: ["Intermittent connectivity and shared devices", "Consent, access control, and local-language use", "Simple workflows suited to field conditions"],
+    evaluationFocus: ["Reduction in administrative burden", "Reliability offline", "Privacy and workflow fit"],
+  },
+  {
+    id: "health-assistive-communication",
+    trackId: "digital-health",
+    title: "Accessible communication for public and health services",
+    brief: "People with speech, hearing, vision, motor, or cognitive access needs often struggle to communicate requirements in hospitals and public-service offices. Build an adaptable communication aid that preserves the user’s agency and works in stressful, time-limited situations.",
+    expectedOutcome: "A tested interaction that supports at least two access needs and allows a user to communicate a request, understand the response, and confirm the next action.",
+    considerations: ["Indian languages and non-text interaction", "Use on low-cost devices", "User control, dignity, and protection of sensitive conversations"],
+    evaluationFocus: ["Inclusive design", "Real-world usability", "Adaptability"],
+  },
+  {
+    id: "health-care-continuity",
+    trackId: "digital-health",
+    title: "Care-continuity companion for patients and caregivers",
+    brief: "People managing long-term conditions can miss medicines, tests, follow-ups, or warning signs when records and instructions are fragmented. Build a companion that turns a care plan into understandable daily actions and timely professional escalation.",
+    expectedOutcome: "A working plan that supports reminders, adherence capture, caregiver visibility, and escalation while showing the source of every instruction.",
+    considerations: ["Multiple languages and varied digital literacy", "Shared-family caregiving with consent", "No unsupervised changes to prescriptions or clinical advice"],
+    evaluationFocus: ["Patient safety", "Continuity and adherence support", "Clarity of escalation"],
+  },
+  {
+    id: "civic-grievance-routing",
+    trackId: "civic-tech",
+    title: "Accountable civic grievance resolution",
+    brief: "Residents report potholes, waste, drainage, streetlights, and water issues through fragmented channels and often receive little visibility after submission. Build a system that creates a well-evidenced case, routes it correctly, and shows meaningful progress through resolution.",
+    expectedOutcome: "A complete flow from resident evidence to classification, department routing, status communication, and proof that the issue was addressed.",
+    considerations: ["Duplicate and low-quality reports", "Multilingual and voice-based reporting", "Transparent status without exposing personal information"],
+    evaluationFocus: ["Routing accuracy", "Accountability", "Resident experience"],
+  },
+  {
+    id: "civic-transit-access",
+    trackId: "civic-tech",
+    title: "Inclusive public-transport journey intelligence",
+    brief: "Commuters lack dependable information about delays, crowding, last-mile options, and accessibility of stops and vehicles. Build a journey tool that combines available data and community input into more reliable travel decisions.",
+    expectedOutcome: "A route or operations prototype that addresses one underserved journey, communicates confidence in its information, and adapts when conditions change.",
+    considerations: ["Incomplete or delayed transport data", "Wheelchair, vision, hearing, and safety needs", "Low-bandwidth access and multilingual directions"],
+    evaluationFocus: ["Journey usefulness", "Accessibility", "Reliability under imperfect data"],
+  },
+  {
+    id: "civic-infrastructure-maintenance",
+    trackId: "civic-tech",
+    title: "Evidence-based public-infrastructure maintenance",
+    brief: "Local bodies must prioritize limited inspection and repair resources across roads, drains, water networks, lighting, and public buildings. Build an explainable decision system that combines condition, usage, risk, and citizen evidence into a defensible maintenance queue.",
+    expectedOutcome: "A map or work queue that ranks assets, explains every priority, and shows how a decision changes when risk, cost, or public impact changes.",
+    considerations: ["Sparse and inconsistent records", "Fairness across neighborhoods", "Field verification and correction of automated recommendations"],
+    evaluationFocus: ["Quality of prioritization", "Explainability", "Feasibility for field teams"],
+  },
+  {
+    id: "civic-emergency-coordination",
+    trackId: "civic-tech",
+    title: "Community emergency resource coordination",
+    brief: "During floods, fires, landslides, or local disruptions, requests and offers for food, shelter, transport, medicine, and volunteers become difficult to verify and coordinate. Build a resilient platform that matches verified needs with available resources and responsible responders.",
+    expectedOutcome: "A live coordination board that verifies a request, prevents duplication, assigns a resource, and tracks delivery under degraded connectivity.",
+    considerations: ["Rumors, stale information, and malicious requests", "Role-based access and protection of vulnerable people", "SMS, offline, or low-bandwidth operation"],
+    evaluationFocus: ["Information trust", "Speed and quality of matching", "Resilience"],
+  },
+];
+
+export function problemStatementsForTrack(trackId: string) {
+  return PROBLEM_STATEMENTS.filter((statement) => statement.trackId === trackId);
+}
+
+export function findProblemStatement(id: string) {
+  return PROBLEM_STATEMENTS.find((statement) => statement.id === id);
+}

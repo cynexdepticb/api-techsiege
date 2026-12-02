@@ -56,6 +56,19 @@ ALTER TABLE teams ADD COLUMN IF NOT EXISTS rejection_reason TEXT NOT NULL DEFAUL
 ALTER TABLE teams ADD COLUMN IF NOT EXISTS confirmation_email_status VARCHAR(16) NOT NULL DEFAULT 'NOT_SENT';
 ALTER TABLE teams ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
 
+-- Team-level participant workspace credentials. The temporary password is
+-- generated only when the access email is sent; plaintext is never stored.
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_password_hash TEXT NOT NULL DEFAULT '';
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_password_issued_at TIMESTAMPTZ;
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_login_email_status VARCHAR(16) NOT NULL DEFAULT 'NOT_SENT';
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_login_email_sent_at TIMESTAMPTZ;
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_login_email_error TEXT NOT NULL DEFAULT '';
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_password_reset_token_hash TEXT NOT NULL DEFAULT '';
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_password_reset_expires_at TIMESTAMPTZ;
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_password_reset_requested_at TIMESTAMPTZ;
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_password_changed_at TIMESTAMPTZ;
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS participant_session_version INTEGER NOT NULL DEFAULT 0;
+
 -- Backfill pre-payment rows: they were stored with no screenshot and no
 -- verification, which is exactly PAYMENT_PENDING / PENDING.
 -- team_code backfill is best-effort (NULL stays NULL for old rows; new rows
@@ -92,3 +105,46 @@ CREATE TABLE IF NOT EXISTS payment_decisions (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS payment_decisions_team_idx ON payment_decisions (team_id, created_at DESC);
+
+-- Participant portal project profile. One Hackathon team owns one editable
+-- profile, which is also the organizer-facing evaluation brief.
+CREATE TABLE IF NOT EXISTS hackathon_project_profiles (
+  team_id                  UUID PRIMARY KEY REFERENCES teams(id) ON DELETE CASCADE,
+  problem_statement_id     VARCHAR(80) NOT NULL DEFAULT '',
+  problem_statement_title  VARCHAR(180) NOT NULL DEFAULT '',
+  project_title            VARCHAR(120) NOT NULL DEFAULT '',
+  solution_summary         TEXT NOT NULL DEFAULT '',
+  target_users             TEXT NOT NULL DEFAULT '',
+  tech_stack               JSONB NOT NULL DEFAULT '[]'::jsonb,
+  architecture             TEXT NOT NULL DEFAULT '',
+  key_features             TEXT NOT NULL DEFAULT '',
+  data_and_apis            TEXT NOT NULL DEFAULT '',
+  ai_usage                 TEXT NOT NULL DEFAULT '',
+  repository_url           TEXT NOT NULL DEFAULT '',
+  demo_url                 TEXT NOT NULL DEFAULT '',
+  deployment_url           TEXT NOT NULL DEFAULT '',
+  innovation               TEXT NOT NULL DEFAULT '',
+  scalability              TEXT NOT NULL DEFAULT '',
+  limitations              TEXT NOT NULL DEFAULT '',
+  testing_approach         TEXT NOT NULL DEFAULT '',
+  team_contributions       TEXT NOT NULL DEFAULT '',
+  prior_work_declaration   TEXT NOT NULL DEFAULT '',
+  submission_status        VARCHAR(16) NOT NULL DEFAULT 'DRAFT',
+  created_at               TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at               TIMESTAMPTZ NOT NULL DEFAULT now(),
+  submitted_at             TIMESTAMPTZ
+);
+
+ALTER TABLE hackathon_project_profiles ADD COLUMN IF NOT EXISTS problem_statement_title VARCHAR(180) NOT NULL DEFAULT '';
+ALTER TABLE hackathon_project_profiles ADD COLUMN IF NOT EXISTS testing_approach TEXT NOT NULL DEFAULT '';
+ALTER TABLE hackathon_project_profiles ADD COLUMN IF NOT EXISTS team_contributions TEXT NOT NULL DEFAULT '';
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'hackathon_project_profiles_status_check') THEN
+    ALTER TABLE hackathon_project_profiles ADD CONSTRAINT hackathon_project_profiles_status_check
+      CHECK (submission_status IN ('DRAFT', 'SUBMITTED'));
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS hackathon_project_profiles_status_idx
+  ON hackathon_project_profiles (submission_status, updated_at DESC);
