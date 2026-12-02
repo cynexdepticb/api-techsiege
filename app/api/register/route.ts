@@ -12,7 +12,7 @@ import { acknowledgementEmail, sendMail } from "@/lib/server/mail";
 /** Only these public event forms may create new registrations. Keep the
  * frontend event status and this server-side allowlist aligned so a stale or
  * hand-crafted form cannot bypass a closed event. */
-const OPEN_REGISTRATION_EVENTS = new Set(["hackathon", "e-sports"]);
+const OPEN_REGISTRATION_EVENTS = new Set<string>();
 
 /**
  * POST /api/register — register a team of 2–4 with payment proof.
