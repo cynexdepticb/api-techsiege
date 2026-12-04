@@ -6,13 +6,20 @@
  * Manual dry run: npm run participant:send-logins -- --dry-run
  */
 import { loadEnvConfig } from "@next/env";
+import { readFile, stat } from "node:fs/promises";
 import { Pool } from "pg";
 import { participantLoginEmail, sendMail } from "../lib/server/mail";
-import { generateParticipantPassword, hashParticipantPassword } from "../lib/server/participant-password";
+import {
+  generateParticipantPassword,
+  hashParticipantPassword,
+  verifyParticipantPassword,
+} from "../lib/server/participant-password";
 
 loadEnvConfig(process.cwd());
 
 const dryRun = process.argv.includes("--dry-run");
+const credentialsArg = process.argv.find((arg) => arg.startsWith("--credentials-file="));
+const credentialsFile = credentialsArg?.slice("--credentials-file=".length).trim() || "";
 const LOGIN_URL = process.env.PARTICIPANT_LOGIN_URL?.trim() || "https://techsiege.in/participant";
 const ADVISORY_LOCK = 202612040900;
 
@@ -22,7 +29,53 @@ type Team = {
   team_name: string;
   leader_name: string;
   leader_email: string;
+  participant_password_hash: string;
 };
+
+function parseCsvLine(line: string): string[] {
+  const fields: string[] = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index]!;
+    if (character === '"') {
+      if (quoted && line[index + 1] === '"') {
+        field += '"';
+        index += 1;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (character === "," && !quoted) {
+      fields.push(field);
+      field = "";
+    } else {
+      field += character;
+    }
+  }
+  fields.push(field);
+  return fields;
+}
+
+async function loadCredentials(file: string): Promise<Map<string, string>> {
+  if (!file) return new Map();
+  const details = await stat(file);
+  if ((details.mode & 0o077) !== 0) throw new Error("Credentials file must not be accessible by group or other users.");
+  const lines = (await readFile(file, "utf8")).trim().split(/\r?\n/);
+  const headers = parseCsvLine(lines.shift() ?? "");
+  const teamCodeIndex = headers.indexOf("Team ID");
+  const passwordIndex = headers.indexOf("Temporary password");
+  if (teamCodeIndex < 0 || passwordIndex < 0) throw new Error("Credentials file has an invalid header.");
+  const credentials = new Map<string, string>();
+  for (const line of lines) {
+    const fields = parseCsvLine(line);
+    const teamCode = fields[teamCodeIndex]?.trim().toUpperCase();
+    const password = fields[passwordIndex] ?? "";
+    if (!teamCode || !password) throw new Error("Credentials file contains an incomplete row.");
+    if (credentials.has(teamCode)) throw new Error(`Credentials file contains duplicate Team ID ${teamCode}.`);
+    credentials.set(teamCode, password);
+  }
+  return credentials;
+}
 
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured.");
@@ -34,12 +87,13 @@ async function main() {
   const client = await pool.connect();
   let lockHeld = false;
   try {
+    const savedCredentials = await loadCredentials(credentialsFile);
     const lock = await client.query<{ locked: boolean }>("SELECT pg_try_advisory_lock($1) AS locked", [ADVISORY_LOCK]);
     lockHeld = Boolean(lock.rows[0]?.locked);
     if (!lockHeld) throw new Error("Another participant-login dispatch is already running.");
 
     const { rows } = await client.query<Team>(
-      `SELECT t.id::text, t.team_code, t.team_name,
+      `SELECT t.id::text, t.team_code, t.team_name, t.participant_password_hash,
               m.full_name AS leader_name, lower(m.email) AS leader_email
          FROM public.teams t
          JOIN public.members m ON m.team_id = t.id AND m.is_lead = true
@@ -51,16 +105,36 @@ async function main() {
         ORDER BY t.submitted_at, t.id`,
     );
 
+    for (const team of rows) {
+      const savedPassword = savedCredentials.get(team.team_code);
+      if (savedCredentials.size > 0 && !savedPassword) {
+        throw new Error(`Credentials file has no password for ${team.team_code}.`);
+      }
+      if (team.participant_password_hash) {
+        if (!savedPassword) {
+          throw new Error(
+            `${team.team_code} already has an issued password. Pass --credentials-file=<path> to send it without rotating credentials.`,
+          );
+        }
+        if (!verifyParticipantPassword(savedPassword, team.participant_password_hash)) {
+          throw new Error(`Saved password does not match the active credential for ${team.team_code}.`);
+        }
+      }
+    }
+
     if (dryRun) {
-      console.log(`Dry run: ${rows.length} verified Hackathon team(s) would receive login credentials.`);
+      console.log(
+        `Dry run: ${rows.length} verified Hackathon team(s) would receive login credentials` +
+          (savedCredentials.size ? " using the secured credential file." : "."),
+      );
       return;
     }
 
     let sent = 0;
     let failed = 0;
     for (const team of rows) {
-      const temporaryPassword = generateParticipantPassword();
-      const passwordHash = hashParticipantPassword(temporaryPassword);
+      const temporaryPassword = savedCredentials.get(team.team_code) ?? generateParticipantPassword();
+      const passwordHash = team.participant_password_hash || hashParticipantPassword(temporaryPassword);
       await client.query(
         `UPDATE public.teams
             SET participant_password_hash = $1,
