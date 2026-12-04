@@ -26,7 +26,7 @@ const OPEN_REGISTRATION_EVENTS = new Set(["e-sports"]);
  * rolls back the stored registration. Payment verification is handled in Ops.
  */
 export const POST = route(async (req) => {
-  await rateLimit({ windowMs: 60_000, max: 30 })(req);
+  await rateLimit({ windowMs: 60_000, max: 30, scope: "registration" })(req);
 
   const contentType = req.headers.get("content-type") ?? "";
   let raw: Record<string, unknown>;

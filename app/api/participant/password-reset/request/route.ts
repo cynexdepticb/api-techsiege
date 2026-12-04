@@ -10,8 +10,13 @@ export const dynamic = "force-dynamic";
 const GENERIC_MESSAGE = "If that Team ID is eligible, a password reset link has been sent to the team leader.";
 
 export const POST = route(async (req) => {
-  await rateLimit({ windowMs: 15 * 60_000, max: 5 })(req);
   const { teamCode } = passwordResetRequestSchema.parse(await readJson(req));
+  await rateLimit({
+    windowMs: 15 * 60_000,
+    max: 5,
+    scope: "participant-password-reset-request",
+    identifier: teamCode,
+  })(req);
   const pool = requirePool();
   const { rows } = await pool.query(
     `SELECT t.id, t.team_code, t.team_name, m.full_name AS leader_name, m.email AS leader_email
@@ -39,7 +44,7 @@ export const POST = route(async (req) => {
     [tokenHash, team.id],
   );
 
-  const loginUrl = (process.env.PARTICIPANT_LOGIN_URL?.trim() || "https://techsiege.in/participant").replace(/\/$/, "");
+  const loginUrl = (process.env.PARTICIPANT_LOGIN_URL?.trim() || "https://techsiege.cynexicb.com/participant").replace(/\/$/, "");
   const resetUrl = `${loginUrl}/reset-password?token=${encodeURIComponent(token)}`;
   const result = await sendMail({
     to: team.leader_email,

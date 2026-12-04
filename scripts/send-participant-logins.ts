@@ -20,7 +20,7 @@ loadEnvConfig(process.cwd());
 const dryRun = process.argv.includes("--dry-run");
 const credentialsArg = process.argv.find((arg) => arg.startsWith("--credentials-file="));
 const credentialsFile = credentialsArg?.slice("--credentials-file=".length).trim() || "";
-const LOGIN_URL = process.env.PARTICIPANT_LOGIN_URL?.trim() || "https://techsiege.in/participant";
+const LOGIN_URL = process.env.PARTICIPANT_LOGIN_URL?.trim() || "https://techsiege.cynexicb.com/participant";
 const ADVISORY_LOCK = 202612040900;
 
 type Team = {

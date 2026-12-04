@@ -7,9 +7,14 @@ import { rateLimit } from "@/lib/server/rateLimit";
 export const dynamic = "force-dynamic";
 
 export const POST = route(async (req) => {
-  await rateLimit({ windowMs: 15 * 60_000, max: 10 })(req);
   const data = passwordResetConfirmSchema.parse(await readJson(req));
   const tokenHash = hashPasswordResetToken(data.token);
+  await rateLimit({
+    windowMs: 15 * 60_000,
+    max: 10,
+    scope: "participant-password-reset-confirm",
+    identifier: tokenHash,
+  })(req);
   const passwordHash = hashParticipantPassword(data.password);
   const { rows } = await requirePool().query(
     `UPDATE public.teams

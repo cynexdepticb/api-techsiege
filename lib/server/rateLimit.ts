@@ -22,9 +22,22 @@ export function clientIp(req: Request): string {
   return req.headers.get("x-real-ip") ?? "unknown";
 }
 
-export function rateLimit({ windowMs, max }: { windowMs: number; max: number }) {
+export function rateLimit({
+  windowMs,
+  max,
+  scope = "global",
+  identifier = "",
+}: {
+  windowMs: number;
+  max: number;
+  scope?: string;
+  identifier?: string;
+}) {
   return async (req: Request): Promise<void> => {
-    const key = clientIp(req);
+    // Campus networks place many legitimate participants behind one public IP.
+    // Authentication limits therefore include the normalized Team ID while
+    // still retaining the IP, so one team cannot exhaust every team's budget.
+    const key = `${scope}:${clientIp(req)}${identifier ? `:${identifier}` : ""}`;
     const now = Date.now();
     const window = now - windowMs;
 

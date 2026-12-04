@@ -8,8 +8,13 @@ import { createParticipantSession, PARTICIPANT_COOKIE } from "@/lib/server/parti
 export const dynamic = "force-dynamic";
 
 export const POST = route(async (req) => {
-  await rateLimit({ windowMs: 15 * 60_000, max: 10 })(req);
   const credentials = loginSchema.parse(await readJson(req));
+  await rateLimit({
+    windowMs: 15 * 60_000,
+    max: 10,
+    scope: "participant-login",
+    identifier: credentials.teamCode,
+  })(req);
   const pool = requirePool();
   const { rows } = await pool.query(
     `SELECT t.id, t.team_code, t.team_name, t.participant_password_hash, t.participant_session_version
