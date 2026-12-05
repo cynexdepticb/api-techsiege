@@ -148,3 +148,29 @@ END $$;
 
 CREATE INDEX IF NOT EXISTS hackathon_project_profiles_status_idx
   ON hackathon_project_profiles (submission_status, updated_at DESC);
+
+-- Explainable second-round evaluation generated from the selected problem
+-- statement and the team's saved project profile. Scores are separate from
+-- judge scores so re-running this evaluator cannot overwrite another round.
+CREATE TABLE IF NOT EXISTS hackathon_round_scores (
+  team_id       UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  round         VARCHAR(32) NOT NULL,
+  score         NUMERIC(5,2) NOT NULL,
+  max_score     INTEGER NOT NULL,
+  criteria      JSONB NOT NULL DEFAULT '{}'::jsonb,
+  rationale     TEXT NOT NULL DEFAULT '',
+  evaluator     VARCHAR(80) NOT NULL DEFAULT 'AI_EVALUATOR_RUBRIC_V1',
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (team_id, round),
+  CONSTRAINT hackathon_round_scores_round_check CHECK (round IN ('SECOND_ROUND', 'THIRD_ROUND')),
+  CONSTRAINT hackathon_round_scores_score_check CHECK (score >= 0 AND score <= max_score),
+  CONSTRAINT hackathon_round_scores_max_check CHECK (max_score > 0)
+);
+CREATE INDEX IF NOT EXISTS hackathon_round_scores_round_idx
+  ON hackathon_round_scores (round, score DESC);
+DO $$ BEGIN
+  ALTER TABLE hackathon_round_scores DROP CONSTRAINT IF EXISTS hackathon_round_scores_round_check;
+  ALTER TABLE hackathon_round_scores ADD CONSTRAINT hackathon_round_scores_round_check
+    CHECK (round IN ('SECOND_ROUND', 'THIRD_ROUND'));
+END $$;

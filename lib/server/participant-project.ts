@@ -96,17 +96,18 @@ export function validateProjectForTeam(data: ProjectInput, trackId: string) {
   }
   if (data.submit) {
     const missing = [
-      data.problemStatementId,
-      data.projectTitle,
-      data.solutionSummary,
-      data.targetUsers,
-      data.architecture,
-      data.keyFeatures,
-      data.innovation,
-      data.priorWorkDeclaration,
-    ].some((value) => !value);
-    if (missing || data.techStack.length === 0) {
-      throw new HttpError(400, "Complete the required project details before submitting for evaluation.");
+      ["problem statement", data.problemStatementId],
+      ["project title", data.projectTitle],
+      ["solution summary", data.solutionSummary],
+      ["target users", data.targetUsers],
+      ["architecture and data flow", data.architecture],
+      ["key features", data.keyFeatures],
+      ["innovation", data.innovation],
+      ["originality and prior work", data.priorWorkDeclaration],
+    ].filter(([, value]) => !value).map(([label]) => label);
+    if (missing.length || data.techStack.length === 0) {
+      if (data.techStack.length === 0) missing.push("technology stack");
+      throw new HttpError(400, `Complete these required fields before submitting: ${missing.join(", ")}.`);
     }
   }
   return statement;

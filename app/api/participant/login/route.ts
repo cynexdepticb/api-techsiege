@@ -21,7 +21,7 @@ export const POST = route(async (req) => {
   );
   const team = rows[0] as { id: string; team_code: string; team_name: string; participant_password_hash: string; participant_session_version: number } | undefined;
   const valid = verifyParticipantPasswordOrDummy(credentials.password, team?.participant_password_hash);
-  if (!team || !valid) return fail(401, "Team code or temporary password is incorrect.");
+  if (!team || !valid) return fail(401, "Team code or password is incorrect. If you have not set a password yet, use \"Reset password\" to get a link.");
 
   const session = createParticipantSession(team.id, team.team_code, team.participant_session_version);
   const response = ok({ team: { code: team.team_code, name: team.team_name } });

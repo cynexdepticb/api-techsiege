@@ -9,6 +9,14 @@ export const dynamic = "force-dynamic";
 
 const GENERIC_MESSAGE = "If that Team ID is eligible, a password reset link has been sent to the team leader.";
 
+/**
+ * Doubles as first-time setup: no code path ever issues a team a temporary
+ * password, so a team's hash is empty until it is set here. Requiring a
+ * non-empty hash (as this used to) made the reset a silent no-op for exactly
+ * the teams that could not log in. Eligibility is the same as for login:
+ * a confirmed, payment-verified Hackathon team, and the link only ever goes to
+ * the registered leader's email.
+ */
 export const POST = route(async (req) => {
   const { teamCode } = passwordResetRequestSchema.parse(await readJson(req));
   await rateLimit({
@@ -26,7 +34,6 @@ export const POST = route(async (req) => {
         AND t.event_slug = 'hackathon'
         AND t.registration_status = 'CONFIRMED'
         AND t.payment_status = 'VERIFIED'
-        AND t.participant_password_hash <> ''
       LIMIT 1`,
     [teamCode],
   );

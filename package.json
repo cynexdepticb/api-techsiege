@@ -10,6 +10,8 @@
     "lint": "eslint",
     "db:migrate": "tsx scripts/migrate.ts",
     "participant:send-logins": "tsx scripts/send-participant-logins.ts",
+    "evaluation:second-round": "tsx scripts/run-second-round-evaluation.ts",
+    "evaluation:third-round": "tsx scripts/run-third-round-evaluation.ts",
     "seed:demo": "tsx scripts/seedDemo.ts",
     "seed:clear": "tsx scripts/seedDemo.ts clear",
     "test:workflow": "tsx scripts/test-pdf-workflow.ts"
