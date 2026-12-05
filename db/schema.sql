@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS hackathon_round_scores (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (team_id, round),
-  CONSTRAINT hackathon_round_scores_round_check CHECK (round IN ('SECOND_ROUND', 'THIRD_ROUND')),
+  CONSTRAINT hackathon_round_scores_round_check CHECK (round IN ('FIRST_ROUND', 'SECOND_ROUND', 'THIRD_ROUND')),
   CONSTRAINT hackathon_round_scores_score_check CHECK (score >= 0 AND score <= max_score),
   CONSTRAINT hackathon_round_scores_max_check CHECK (max_score > 0)
 );
@@ -172,5 +172,5 @@ CREATE INDEX IF NOT EXISTS hackathon_round_scores_round_idx
 DO $$ BEGIN
   ALTER TABLE hackathon_round_scores DROP CONSTRAINT IF EXISTS hackathon_round_scores_round_check;
   ALTER TABLE hackathon_round_scores ADD CONSTRAINT hackathon_round_scores_round_check
-    CHECK (round IN ('SECOND_ROUND', 'THIRD_ROUND'));
+    CHECK (round IN ('FIRST_ROUND', 'SECOND_ROUND', 'THIRD_ROUND', 'FINAL_ROUND'));
 END $$;

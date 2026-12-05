@@ -35,7 +35,7 @@ async function main() {
         CONSTRAINT hackathon_round_scores_max_check CHECK (max_score > 0)
       );
       ALTER TABLE hackathon_round_scores DROP CONSTRAINT IF EXISTS hackathon_round_scores_round_check;
-      ALTER TABLE hackathon_round_scores ADD CONSTRAINT hackathon_round_scores_round_check CHECK (round IN ('SECOND_ROUND', 'THIRD_ROUND'))`);
+      ALTER TABLE hackathon_round_scores ADD CONSTRAINT hackathon_round_scores_round_check CHECK (round IN ('FIRST_ROUND', 'SECOND_ROUND', 'THIRD_ROUND'))`);
     const { rows } = await pool.query(`
       SELECT t.id, t.team_code, t.team_name, p.*
       FROM public.teams t
